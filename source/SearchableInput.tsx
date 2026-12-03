@@ -3,15 +3,15 @@ import { observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { FormComponent, FormComponentProps } from 'mobx-react-helper';
 import { DataObject, Filter } from 'mobx-restful';
-import { FocusEvent } from 'react';
+import { CSSProperties, FocusEvent } from 'react';
 import {
-  Button,
+  Card,
   FormControl,
   InputGroup,
   InputGroupText,
   ListGroup,
   ListGroupItem,
-  Spinner,
+  Placeholder,
 } from 'idea-react';
 import { Second } from 'web-utility';
 
@@ -89,63 +89,69 @@ export class SearchableInput<
   };
 
   renderList: ScrollListProps<D, F>['renderList'] = allItems =>
-    allItems[0] ? (
-      <ListGroup>
-        {allItems.map(data => {
-          const { labelKey, valueKey } = this.observedProps;
+    allItems.map(data => {
+      const { labelKey, valueKey } = this.observedProps;
 
-          const label = data[labelKey],
-            value = data[valueKey];
+      const label = data[labelKey],
+        value = data[valueKey];
 
-          return (
-            <ListGroupItem
-              key={value}
-              as="button"
-              type="button"
-              action
-              onClick={() => this.add(label, value)}
-            >
-              {label}
-            </ListGroupItem>
-          );
-        })}
-      </ListGroup>
-    ) : (
-      this.observedProps.store.downloading > 0 && (
-        <div className="text-center my-3">
-          <Spinner />
-        </div>
-      )
-    );
+      return (
+        <ListGroupItem
+          key={value}
+          as="button"
+          type="button"
+          action
+          onClick={() => this.add(label, value)}
+        >
+          {label}
+        </ListGroupItem>
+      );
+    });
 
   renderOverlay() {
     const { filter } = this;
     const { translator, fields, store, labelKey, renderList = this.renderList } = this.props;
-
     const keyword = filter[labelKey as keyof F] || '';
-
     const needNew = !store.allItems.some(({ [labelKey]: label }) => label === keyword);
+    const listStyle: CSSProperties & { '--bs-list-group-bg': string } = {
+      '--bs-list-group-bg': 'transparent',
+    };
 
     return (
-      <div
-        className="position-absolute start-0 z-3 overflow-auto py-1 bg-white shadow-sm"
+      <Card
+        translucent
+        className="input-group-ignore position-absolute start-0 z-3 min-w-100 overflow-auto shadow-sm"
         style={{ top: '100%', maxHeight: '30vh' }}
         onBlurCapture={this.handleBlur}
       >
-        {needNew && fields?.[0] && (
-          <Button
-            className="w-100 sticky-top"
-            variant="solid"
-            theme="warning"
-            size="sm"
-            type="button"
-            onClick={() => (store.currentOne = { [labelKey]: keyword } as D)}
-          >
-            + {keyword}
-          </Button>
-        )}
-        <ScrollList {...{ translator, store, filter, renderList }} />
-      </div>
+        <ScrollList
+          {...{ translator, store, filter }}
+          // Allow for fractional scroll rounding at the bottom edge.
+          rootMargin="0px 0px 1px 0px"
+          renderList={allItems => (
+            <ListGroup as="div" flush style={listStyle}>
+              {needNew && fields?.[0] && (
+                <ListGroupItem
+                  type="button"
+                  action
+                  onClick={() => (store.currentOne = { [labelKey]: keyword } as D)}
+                >
+                  + {keyword}
+                </ListGroupItem>
+              )}
+              {renderList(allItems)}
+
+              {store.downloading > 0 && (
+                <ListGroupItem type="button" action disabled aria-label="Loading">
+                  <Placeholder animation="glow">
+                    <Placeholder width="75%" />
+                  </Placeholder>
+                </ListGroupItem>
+              )}
+            </ListGroup>
+          )}
+        />
+      </Card>
     );
   }
 
