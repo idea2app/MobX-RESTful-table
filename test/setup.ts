@@ -5,6 +5,8 @@ import { configure } from 'mobx';
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
 
+globalThis.Event = window.Event;
+
 // test stores are mutated directly by component event handlers
 configure({ enforceActions: 'never' });
 

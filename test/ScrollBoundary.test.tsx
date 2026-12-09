@@ -69,7 +69,10 @@ it('reports the touched edges through IntersectionObserver', () => {
     </ScrollBoundary>,
   );
   assert.equal(MockIntersectionObserver.instances.length, 4);
-
+  assert.deepEqual(
+    MockIntersectionObserver.instances.map(observer => observer.rootMargin),
+    ['200px 0px 0px 0px', '0px 0px 0px 200px', '0px 200px 0px 0px', '0px 0px 200px 0px'],
+  );
   for (const observer of MockIntersectionObserver.instances) observer.trigger(true);
 
   assert.deepEqual(
