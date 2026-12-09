@@ -58,8 +58,8 @@ npm i react \
   href="https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
 />
 <link rel="stylesheet" href="https://unpkg.com/bootstrap-icons@1.13.2/font/bootstrap-icons.css" />
-<link rel="stylesheet" href="https://unpkg.com/idea-react@3.0.0-rc.7/dist/style.css" />
-<link rel="stylesheet" href="https://unpkg.com/mobx-restful-table@3.0.0-rc.0/dist/index.css" />
+<link rel="stylesheet" href="https://unpkg.com/idea-react@3.0.0-rc.8/dist/style.css" />
+<link rel="stylesheet" href="https://unpkg.com/mobx-restful-table@3.0.0-rc.4/dist/index.css" />
 ```
 
 ### `tsconfig.json`
